@@ -680,7 +680,11 @@ tick(); setInterval(tick, 1000);
 // Supabase Blessings Carousel + RSVP
 const api = (q, o = {}) => fetch(DB_URL + '/rest/v1/wishes' + q, {
   ...o,
-  headers: { apikey: DB_KEY, 'Content-Type': 'application/json' }
+  headers: {
+    apikey: DB_KEY,
+    'Content-Type': 'application/json',
+    ...(o.headers || {})
+  }
 }).then(r => { if (!r.ok) throw r; return r; });
 let list = [], at = 0;
 const renderWish = () => {
@@ -701,29 +705,29 @@ setInterval(() => {
   setTimeout(() => { at = (at + 1) % list.length; renderWish(); $('#slide').classList.remove('out'); }, 450);
 }, 5000);
 
-  $('#rsvp').onsubmit = async e => {
-    e.preventDefault();
-    const f = e.target, btn = f.querySelector('button'), say = t => ($('#status').textContent = t);
-    if (!DB_URL || !DB_KEY) return say('The blessings wall is not connected yet, so nothing was saved.');
-    btn.disabled = true;
-    try {
-      await api('', {
-        method: 'POST',
-        body: JSON.stringify({
-          name: f.elements.name.value.trim(),
-          attending: f.attending.value === 'true',
-          blessing: f.blessing.value.trim()
-        })
-      });
-      f.reset();
-      say('Blessing sent. JazakAllah Khair!');
-      await loadWishes(); at = 0; renderWish();
-    } catch {
-      say('Could not send. Check your internet and try again.');
-    } finally {
-      btn.disabled = false;
-    }
-  };
+$('#rsvp').onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target, btn = f.querySelector('button'), say = t => ($('#status').textContent = t);
+  if (!DB_URL || !DB_KEY) return say('The blessings wall is not connected yet, so nothing was saved.');
+  btn.disabled = true;
+  try {
+    await api('', {
+      method: 'POST',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({
+        name: f.elements.name.value.trim(),
+        attending: f.attending.value === 'true',
+        blessing: f.blessing.value.trim()
+      })
+    });
+    f.reset();
+    say('Blessing sent. JazakAllah Khair!');
+    await loadWishes(); at = 0; renderWish();
+  } catch {
+    say('Could not send. Check your internet and try again.');
+  }
+  btn.disabled = false;
+};
 
 // Lightweight falling petals
 if (!calm) {
