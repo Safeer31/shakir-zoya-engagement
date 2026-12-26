@@ -502,8 +502,8 @@ window.addEventListener('load', updateReadingProgress);
 if (window.ResizeObserver) new ResizeObserver(updateReadingProgress).observe(document.body);
 updateReadingProgress();
 
-// Paste your Supabase project URL and publishable (anon) key here.
-const DB_URL = 'https://fevkjyeplczxbwemufox.supabase.co', DB_KEY = 'sb_publishable_PC2lh0dzQggriy6R5hYIFg_ceMcZISY';
+// Supabase project URL and public anon JWT key.
+const DB_URL = 'https://fevkjyeplczxbwemufox.supabase.co', DB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZldmtqeWVwbGN6eGJ3ZW11Zm94Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyODI5NzYsImV4cCI6MjExMzg1ODk3Nn0.QSWmhMmkW2nTK0b80Nhs9dFSPQ9SMPe_X5EEl_vhb8I';
 const $ = s => document.querySelector(s);
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
@@ -682,6 +682,7 @@ const api = (q, o = {}) => fetch(DB_URL + '/rest/v1/wishes' + q, {
   ...o,
   headers: {
     apikey: DB_KEY,
+    Authorization: 'Bearer ' + DB_KEY,
     'Content-Type': 'application/json',
     ...(o.headers || {})
   }
